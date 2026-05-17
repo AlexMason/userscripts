@@ -699,7 +699,130 @@
         const repoList = document.querySelector("div.Box");
         if (repoList) repoList.style.display = "";
     }
-    function openSettings() {}
+    function refreshToolbar() {
+        const toolbar = document.getElementById("gt-toolbar");
+        if (toolbar) toolbar.remove();
+        const pills = document.getElementById("gt-category-pills");
+        if (pills) pills.remove();
+        reEnhanceRows();
+        renderToolbar();
+        renderCategoryPills();
+        applySortAndFilter();
+    }
+
+    function openSettings() {
+        const existing = document.querySelector(".gt-settings-overlay");
+        if (existing) {
+            existing.remove();
+            return;
+        }
+
+        const overlay = document.createElement("div");
+        overlay.className = "gt-settings-overlay";
+
+        const panel = document.createElement("div");
+        panel.className = "gt-settings-panel";
+
+        const title = document.createElement("h2");
+        title.textContent = "Category Settings";
+        panel.appendChild(title);
+
+        const closeBtn = document.createElement("button");
+        closeBtn.className = "gt-settings-close";
+        closeBtn.textContent = "\u00d7";
+        closeBtn.addEventListener("click", () => overlay.remove());
+        title.appendChild(closeBtn);
+
+        const desc = document.createElement("p");
+        desc.style.color = "#8b949e";
+        desc.style.fontSize = "13px";
+        desc.textContent = "Edit category definitions. Languages and keywords are comma-separated.";
+        panel.appendChild(desc);
+
+        const catEntries = Object.entries(gtData.categories);
+        for (const [catName, catDef] of catEntries) {
+            const nameLabel = document.createElement("label");
+            nameLabel.textContent = catName;
+            panel.appendChild(nameLabel);
+
+            const langsInput = document.createElement("input");
+            langsInput.type = "text";
+            langsInput.value = (catDef.langs || []).join(", ");
+            langsInput.placeholder = "Languages (comma-separated)";
+            langsInput.dataset.catName = catName;
+            langsInput.dataset.field = "langs";
+            panel.appendChild(langsInput);
+
+            const kwLabel = document.createElement("label");
+            kwLabel.textContent = `Keywords for ${catName}`;
+            panel.appendChild(kwLabel);
+
+            const kwInput = document.createElement("textarea");
+            kwInput.value = (catDef.keywords || []).join(", ");
+            kwInput.placeholder = "Keywords (comma-separated)";
+            kwInput.dataset.catName = catName;
+            kwInput.dataset.field = "keywords";
+            panel.appendChild(kwInput);
+        }
+
+        const addCatLabel = document.createElement("label");
+        addCatLabel.textContent = "Add new category";
+        panel.appendChild(addCatLabel);
+
+        const addCatRow = document.createElement("div");
+        addCatRow.style.display = "flex";
+        addCatRow.style.gap = "8px";
+
+        const newCatName = document.createElement("input");
+        newCatName.type = "text";
+        newCatName.placeholder = "Category name";
+        newCatName.id = "gt-new-cat-name";
+        addCatRow.appendChild(newCatName);
+
+        const addCatBtn = document.createElement("button");
+        addCatBtn.textContent = "Add";
+        addCatBtn.style.padding = "4px 12px";
+        addCatBtn.style.borderRadius = "6px";
+        addCatBtn.style.border = "1px solid #30363d";
+        addCatBtn.style.background = "#21262d";
+        addCatBtn.style.color = "#e6edf3";
+        addCatBtn.style.cursor = "pointer";
+        addCatBtn.addEventListener("click", () => {
+            const name = newCatName.value.trim().toLowerCase();
+            if (!name || gtData.categories[name]) return;
+            gtData.categories[name] = { langs: [], keywords: [] };
+            saveData(gtData);
+            overlay.remove();
+            refreshToolbar();
+        });
+        addCatRow.appendChild(addCatBtn);
+        panel.appendChild(addCatRow);
+
+        const saveBtn = document.createElement("button");
+        saveBtn.className = "gt-settings-save";
+        saveBtn.textContent = "Save Settings";
+        saveBtn.addEventListener("click", () => {
+            const inputs = panel.querySelectorAll("input[data-cat-name], textarea[data-cat-name]");
+            for (const input of inputs) {
+                const catName = input.dataset.catName;
+                const field = input.dataset.field;
+                if (!gtData.categories[catName]) continue;
+                const values = input.value.split(",").map(v => v.trim().toLowerCase()).filter(Boolean);
+                gtData.categories[catName][field] = values;
+            }
+            saveData(gtData);
+            overlay.remove();
+            refreshToolbar();
+        });
+        panel.appendChild(saveBtn);
+
+        overlay.appendChild(panel);
+        overlay.addEventListener("click", (e) => {
+            if (e.target === overlay) overlay.remove();
+        });
+        document.body.appendChild(overlay);
+    }
+
     function renderCategoryPills() {
         const toolbar = document.getElementById("gt-toolbar");
         if (!toolbar || document.getElementById("gt-category-pills")) return;
