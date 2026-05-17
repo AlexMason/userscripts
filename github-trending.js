@@ -34,7 +34,7 @@
             const parsed = JSON.parse(raw);
             return {
                 repos: parsed.repos || {},
-                categories: parsed.categories || DEFAULT_CATEGORIES,
+                categories: parsed.categories || JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
                 hiddenCategories: parsed.hiddenCategories || [],
                 settings: parsed.settings || { sortBy: "default", sortOrder: "desc" },
             };
