@@ -666,7 +666,123 @@
             }
         });
     }
-    function enhanceRows() {}
+    function enhanceRows() {
+        const rows = document.querySelectorAll(".Box-row");
+        for (const row of rows) {
+            if (row.querySelector(".gt-pin-btn")) continue;
+            const repo = findRepoForRow(row);
+            if (!repo) continue;
+
+            const pinBtn = document.createElement("button");
+            pinBtn.className = "gt-pin-btn" + (repo.pinned ? " gt-pinned" : "");
+            pinBtn.textContent = repo.pinned ? "\u2b50" : "\u2606";
+            pinBtn.title = repo.pinned ? "Unpin repo" : "Pin repo";
+            pinBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                togglePin(repo.id);
+            });
+
+            const rowRight = row.querySelector(".d-flex.flex-items-center");
+            if (rowRight) {
+                rowRight.appendChild(pinBtn);
+            }
+
+            const cats = getCategoriesForRepo(repo);
+            const tagLine = document.createElement("div");
+            tagLine.style.marginTop = "6px";
+
+            for (const cat of cats) {
+                const badge = document.createElement("span");
+                badge.className = "gt-tag-badge gt-auto";
+                badge.textContent = cat;
+                tagLine.appendChild(badge);
+            }
+
+            for (const tag of (repo.tags || [])) {
+                const badge = document.createElement("span");
+                badge.className = "gt-tag-badge";
+                badge.textContent = tag;
+                tagLine.appendChild(badge);
+            }
+
+            const addTagBtn = document.createElement("span");
+            addTagBtn.className = "gt-add-tag-btn";
+            addTagBtn.textContent = "+ tag";
+            addTagBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                showTagInput(row, repo.id, tagLine);
+            });
+            tagLine.appendChild(addTagBtn);
+
+            const descEl = row.querySelector("p");
+            if (descEl) {
+                descEl.insertAdjacentElement("afterend", tagLine);
+            } else {
+                row.appendChild(tagLine);
+            }
+        }
+    }
+
+    function togglePin(repoId) {
+        if (!gtData.repos[repoId]) return;
+        gtData.repos[repoId].pinned = !gtData.repos[repoId].pinned;
+        saveData(gtData);
+        reEnhanceRows();
+    }
+
+    function showTagInput(row, repoId, tagLine) {
+        if (tagLine.querySelector(".gt-tag-input")) return;
+
+        const input = document.createElement("input");
+        input.className = "gt-tag-input";
+        input.placeholder = "tag1, tag2...";
+        input.type = "text";
+
+        const existing = (gtData.repos[repoId] && gtData.repos[repoId].tags) || [];
+        input.value = existing.join(", ");
+
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                const newTags = input.value.split(",").map(t => t.trim().toLowerCase()).filter(Boolean);
+                if (gtData.repos[repoId]) {
+                    gtData.repos[repoId].tags = newTags;
+                    saveData(gtData);
+                }
+                reEnhanceRows();
+                applySortAndFilter();
+            } else if (e.key === "Escape") {
+                input.remove();
+            }
+        });
+
+        input.addEventListener("blur", () => {
+            const newTags = input.value.split(",").map(t => t.trim().toLowerCase()).filter(Boolean);
+            if (gtData.repos[repoId]) {
+                gtData.repos[repoId].tags = newTags;
+                saveData(gtData);
+            }
+            reEnhanceRows();
+            applySortAndFilter();
+        });
+
+        const addTagBtn = tagLine.querySelector(".gt-add-tag-btn");
+        if (addTagBtn) {
+            addTagBtn.insertAdjacentElement("beforebegin", input);
+        } else {
+            tagLine.appendChild(input);
+        }
+        input.focus();
+    }
+
+    function reEnhanceRows() {
+        document.querySelectorAll(".gt-pin-btn").forEach(el => el.remove());
+        document.querySelectorAll(".gt-tag-badge").forEach(el => el.remove());
+        document.querySelectorAll(".gt-add-tag-btn").forEach(el => el.remove());
+        document.querySelectorAll(".gt-tag-input").forEach(el => el.remove());
+        enhanceRows();
+    }
 
     function getQueryParam(param, defaultVal) {
         const urlParams = new URLSearchParams(window.location.search);
