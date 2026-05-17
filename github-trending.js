@@ -1083,13 +1083,21 @@
         enhanceRows();
     }
 
-    // Run once on initial load
-    addTrendingLinks();
+    let initTimeout = null;
 
-    // Watch for changes in the document to handle SPA navigation
+    function init() {
+        gtData = loadData();
+        addTrendingLinks();
+    }
+
+    init();
+
     const observer = new MutationObserver(() => {
         if (document.location.href.includes('/trending')) {
-            addTrendingLinks();
+            if (initTimeout) clearTimeout(initTimeout);
+            initTimeout = setTimeout(() => {
+                init();
+            }, 200);
         }
     });
 
