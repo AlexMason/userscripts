@@ -63,6 +63,103 @@
 
     let gtData = loadData();
 
+    function parseStarCount(text) {
+        if (!text) return 0;
+        const cleaned = text.trim().replace(/,/g, "").replace(/\./g, "").replace(/k/i, "000");
+        const num = parseInt(cleaned, 10);
+        return isNaN(num) ? 0 : num;
+    }
+
+    function extractRepoFromRow(row) {
+        try {
+            const nameLink = row.querySelector("h2 a");
+            if (!nameLink) return null;
+
+            const href = nameLink.getAttribute("href") || "";
+            const name = href.replace(/^\//, "").trim();
+            if (!name) return null;
+
+            const descEl = row.querySelector("p");
+            const description = descEl ? descEl.textContent.trim() : "";
+
+            const langEl = row.querySelector('[itemprop="programmingLanguage"]');
+            const language = langEl ? langEl.textContent.trim().toLowerCase() : "";
+
+            const starLink = row.querySelector('a[href$="/stargazers"]');
+            const stars = parseStarCount(starLink ? starLink.textContent.trim() : "0");
+
+            const starsTodayEl = row.querySelector(".float-sm-right");
+            let starsToday = 0;
+            if (starsTodayEl) {
+                const match = starsTodayEl.textContent.match(/([\d,]+)\s*stars?\s*today/i);
+                if (match) starsToday = parseStarCount(match[1]);
+            }
+
+            const builtByEls = row.querySelectorAll(".AvatarStack img");
+            const builtBy = Array.from(builtByEls).map(img => img.getAttribute("alt") || "").filter(Boolean);
+
+            return {
+                id: name,
+                name,
+                description,
+                language,
+                stars,
+                starsToday,
+                url: `https://github.com/${name}`,
+                builtBy,
+            };
+        } catch (e) {
+            console.warn("[GT Enhanced] Failed to extract repo from row:", e);
+            return null;
+        }
+    }
+
+    function extractAllRepos() {
+        const rows = document.querySelectorAll(".Box-row");
+        const repos = [];
+        for (const row of rows) {
+            const repo = extractRepoFromRow(row);
+            if (repo) {
+                repo._rowEl = row;
+                repos.push(repo);
+            }
+        }
+        return repos;
+    }
+
+    function mergeReposWithCache(extractedRepos) {
+        const today = new Date().toISOString().split("T")[0];
+        const seenIds = new Set();
+
+        for (const repo of extractedRepos) {
+            seenIds.add(repo.id);
+            if (gtData.repos[repo.id]) {
+                const cached = gtData.repos[repo.id];
+                cached.name = repo.name;
+                cached.description = repo.description;
+                cached.language = repo.language;
+                cached.stars = repo.stars;
+                cached.starsToday = repo.starsToday;
+                cached.url = repo.url;
+                cached.builtBy = repo.builtBy;
+                cached.lastSeen = today;
+                cached._rowEl = repo._rowEl;
+            } else {
+                gtData.repos[repo.id] = {
+                    ...repo,
+                    tags: [],
+                    pinned: false,
+                    hidden: false,
+                    firstSeen: today,
+                    lastSeen: today,
+                };
+            }
+        }
+
+        saveData(gtData);
+        return extractedRepos.map(r => gtData.repos[r.id]);
+    }
+
     function getQueryParam(param, defaultVal) {
         const urlParams = new URLSearchParams(window.location.search);
         return urlParams.get(param) || defaultVal;
