@@ -607,8 +607,98 @@
         });
     }
 
-    function renderSavedView() {}
-    function removeSavedView() {}
+    function renderSavedView() {
+        removeSavedView();
+
+        const repoList = document.querySelector("div.Box");
+        if (repoList) repoList.style.display = "none";
+
+        const savedContainer = document.createElement("div");
+        savedContainer.id = "gt-saved-view";
+        savedContainer.className = "gt-saved-list Box";
+
+        const pinnedRepos = Object.values(gtData.repos).filter(r => r.pinned);
+
+        if (pinnedRepos.length === 0) {
+            const empty = document.createElement("div");
+            empty.style.padding = "40px";
+            empty.style.textAlign = "center";
+            empty.style.color = "#8b949e";
+            empty.innerHTML = "No saved repos yet. Click the \u2606 star icon on trending repos to pin them.";
+            savedContainer.appendChild(empty);
+        } else {
+            for (const repo of pinnedRepos) {
+                const item = document.createElement("div");
+                item.className = "gt-saved-item";
+
+                const link = document.createElement("a");
+                link.href = repo.url;
+                link.textContent = repo.name;
+                link.target = "_blank";
+                item.appendChild(link);
+
+                const desc = document.createElement("div");
+                desc.style.color = "#8b949e";
+                desc.style.fontSize = "13px";
+                desc.style.marginTop = "4px";
+                desc.textContent = repo.description || "No description";
+                item.appendChild(desc);
+
+                const meta = document.createElement("div");
+                meta.className = "gt-saved-meta";
+                const parts = [];
+                if (repo.language) parts.push(repo.language);
+                if (repo.stars) parts.push(`\u2b50 ${repo.stars.toLocaleString()}`);
+                parts.push(`First seen: ${repo.firstSeen}`);
+                parts.push(`Last seen: ${repo.lastSeen}`);
+                meta.textContent = parts.join(" \u00b7 ");
+                item.appendChild(meta);
+
+                const tagLine = document.createElement("div");
+                tagLine.style.marginTop = "6px";
+                const cats = getCategoriesForRepo(repo);
+                for (const cat of cats) {
+                    const badge = document.createElement("span");
+                    badge.className = "gt-tag-badge gt-auto";
+                    badge.textContent = cat;
+                    tagLine.appendChild(badge);
+                }
+                for (const tag of (repo.tags || [])) {
+                    const badge = document.createElement("span");
+                    badge.className = "gt-tag-badge";
+                    badge.textContent = tag;
+                    tagLine.appendChild(badge);
+                }
+                item.appendChild(tagLine);
+
+                const unpinBtn = document.createElement("button");
+                unpinBtn.className = "gt-pin-btn gt-pinned";
+                unpinBtn.textContent = "\u2b50 Unpin";
+                unpinBtn.style.fontSize = "12px";
+                unpinBtn.style.opacity = "0.8";
+                unpinBtn.addEventListener("click", () => {
+                    togglePin(repo.id);
+                    renderSavedView();
+                });
+                item.appendChild(unpinBtn);
+
+                savedContainer.appendChild(item);
+            }
+        }
+
+        const repoListParent = repoList ? repoList.parentNode : null;
+        if (repoListParent) {
+            repoListParent.insertBefore(savedContainer, repoList.nextSibling);
+        }
+    }
+
+    function removeSavedView() {
+        const savedView = document.getElementById("gt-saved-view");
+        if (savedView) savedView.remove();
+
+        const repoList = document.querySelector("div.Box");
+        if (repoList) repoList.style.display = "";
+    }
     function openSettings() {}
     function renderCategoryPills() {
         const toolbar = document.getElementById("gt-toolbar");
