@@ -523,7 +523,22 @@
         const repoList = document.querySelector("div.Box");
         if (!repoList) return;
         const rows = Array.from(repoList.querySelectorAll(".Box-row"));
-        const sorted = sortRows(rows);
+
+        for (const row of rows) {
+            const repo = findRepoForRow(row);
+            if (!repo) {
+                row.style.display = "";
+                continue;
+            }
+            const cats = getCategoriesForRepo(repo);
+            const manualTags = repo.tags || [];
+            const allLabels = [...cats, ...manualTags];
+            const isHidden = gtData.hiddenCategories.some(hc => allLabels.includes(hc));
+            const isExplicitlyHidden = repo.hidden;
+            row.style.display = (isHidden || isExplicitlyHidden) ? "none" : "";
+        }
+
+        const sorted = sortRows(rows.filter(r => r.style.display !== "none"));
         for (const row of sorted) {
             repoList.appendChild(row);
         }
@@ -595,7 +610,62 @@
     function renderSavedView() {}
     function removeSavedView() {}
     function openSettings() {}
-    function renderCategoryPills() {}
+    function renderCategoryPills() {
+        const toolbar = document.getElementById("gt-toolbar");
+        if (!toolbar || document.getElementById("gt-category-pills")) return;
+
+        const pillContainer = document.createElement("span");
+        pillContainer.id = "gt-category-pills";
+        pillContainer.style.display = "flex";
+        pillContainer.style.gap = "6px";
+        pillContainer.style.flexWrap = "wrap";
+        pillContainer.style.alignItems = "center";
+
+        const label = document.createElement("span");
+        label.textContent = "Filter:";
+        label.style.color = "#8b949e";
+        label.style.fontSize = "13px";
+        pillContainer.appendChild(label);
+
+        const allCats = Object.keys(gtData.categories);
+        for (const cat of allCats) {
+            const pill = document.createElement("span");
+            pill.className = "gt-category-pill" + (gtData.hiddenCategories.includes(cat) ? " gt-hidden-cat" : "");
+            pill.textContent = cat;
+            pill.dataset.category = cat;
+            pill.addEventListener("click", () => {
+                toggleCategory(cat);
+            });
+            pillContainer.appendChild(pill);
+        }
+
+        const divider = toolbar.querySelector(".gt-view-btn").previousElementSibling;
+        toolbar.insertBefore(pillContainer, divider);
+    }
+
+    function toggleCategory(catName) {
+        const idx = gtData.hiddenCategories.indexOf(catName);
+        if (idx === -1) {
+            gtData.hiddenCategories.push(catName);
+        } else {
+            gtData.hiddenCategories.splice(idx, 1);
+        }
+        saveData(gtData);
+        updateCategoryPills();
+        applySortAndFilter();
+    }
+
+    function updateCategoryPills() {
+        const pills = document.querySelectorAll(".gt-category-pill");
+        pills.forEach(pill => {
+            const cat = pill.dataset.category;
+            if (gtData.hiddenCategories.includes(cat)) {
+                pill.classList.add("gt-hidden-cat");
+            } else {
+                pill.classList.remove("gt-hidden-cat");
+            }
+        });
+    }
     function enhanceRows() {}
 
     function getQueryParam(param, defaultVal) {
