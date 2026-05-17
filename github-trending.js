@@ -160,6 +160,40 @@
         return extractedRepos.map(r => gtData.repos[r.id]);
     }
 
+    function getCategoriesForRepo(repo) {
+        const categories = new Set();
+        const searchTarget = `${repo.name} ${repo.description}`.toLowerCase();
+
+        for (const [catName, catDef] of Object.entries(gtData.categories)) {
+            if (catDef.langs && catDef.langs.includes(repo.language)) {
+                categories.add(catName);
+            }
+            if (catDef.keywords) {
+                for (const kw of catDef.keywords) {
+                    if (searchTarget.includes(kw.toLowerCase())) {
+                        categories.add(catName);
+                        break;
+                    }
+                }
+            }
+        }
+
+        return Array.from(categories);
+    }
+
+    function getAllCategoryNames() {
+        const fromCategories = Object.keys(gtData.categories);
+        const fromTags = new Set();
+        for (const repo of Object.values(gtData.repos)) {
+            if (repo.tags) {
+                for (const tag of repo.tags) {
+                    fromTags.add(tag);
+                }
+            }
+        }
+        return [...new Set([...fromCategories, ...fromTags])].sort();
+    }
+
     function getQueryParam(param, defaultVal) {
         const urlParams = new URLSearchParams(window.location.search);
         return urlParams.get(param) || defaultVal;
