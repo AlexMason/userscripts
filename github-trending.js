@@ -194,6 +194,410 @@
         return [...new Set([...fromCategories, ...fromTags])].sort();
     }
 
+    function injectStyles() {
+        if (document.getElementById("gt-enhanced-styles")) return;
+        const style = document.createElement("style");
+        style.id = "gt-enhanced-styles";
+        style.textContent = `
+.gt-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #30363d;
+    flex-wrap: wrap;
+}
+.gt-toolbar .gt-sort-select {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid #30363d;
+    background: #0d1117;
+    color: #e6edf3;
+    font-size: 13px;
+}
+.gt-toolbar .gt-sort-select:focus {
+    outline: 2px solid #1f6feb;
+}
+.gt-category-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 16px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid #30363d;
+    background: #161b22;
+    color: #e6edf3;
+    transition: opacity 0.15s, background 0.15s;
+    user-select: none;
+}
+.gt-category-pill:hover {
+    background: #21262d;
+}
+.gt-category-pill.gt-hidden-cat {
+    opacity: 0.4;
+    text-decoration: line-through;
+}
+.gt-view-btn {
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 1px solid #30363d;
+    background: #161b22;
+    color: #e6edf3;
+    font-size: 13px;
+    cursor: pointer;
+}
+.gt-view-btn.gt-active {
+    background: #1f6feb;
+    border-color: #1f6feb;
+    color: #fff;
+}
+.gt-view-btn:hover {
+    background: #21262d;
+}
+.gt-pin-btn {
+    cursor: pointer;
+    opacity: 0.4;
+    font-size: 16px;
+    margin-left: 8px;
+    transition: opacity 0.15s;
+    background: none;
+    border: none;
+    color: #e6edf3;
+    padding: 0 4px;
+}
+.gt-pin-btn:hover, .gt-pin-btn.gt-pinned {
+    opacity: 1;
+}
+.gt-tag-badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    background: #1f6feb22;
+    color: #58a6ff;
+    margin-right: 4px;
+    margin-top: 4px;
+}
+.gt-tag-badge.gt-auto {
+    background: #23863622;
+    color: #3fb950;
+}
+.gt-add-tag-btn {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    background: #21262d;
+    color: #8b949e;
+    margin-right: 4px;
+    margin-top: 4px;
+    cursor: pointer;
+    border: 1px dashed #30363d;
+}
+.gt-add-tag-btn:hover {
+    color: #e6edf3;
+    border-color: #8b949e;
+}
+.gt-tag-input {
+    padding: 2px 6px;
+    border-radius: 6px;
+    border: 1px solid #1f6feb;
+    background: #0d1117;
+    color: #e6edf3;
+    font-size: 12px;
+    width: 150px;
+}
+.gt-settings-btn {
+    margin-left: auto;
+    cursor: pointer;
+    font-size: 18px;
+    background: none;
+    border: none;
+    color: #8b949e;
+    padding: 4px;
+}
+.gt-settings-btn:hover {
+    color: #e6edf3;
+}
+.gt-saved-list {
+    padding: 0 16px;
+}
+.gt-saved-item {
+    padding: 16px;
+    border-bottom: 1px solid #21262d;
+}
+.gt-saved-item:last-child {
+    border-bottom: none;
+}
+.gt-saved-item a {
+    color: #58a6ff;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 600;
+}
+.gt-saved-item a:hover {
+    text-decoration: underline;
+}
+.gt-saved-meta {
+    color: #8b949e;
+    font-size: 12px;
+    margin-top: 4px;
+}
+.gt-settings-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.gt-settings-panel {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 24px;
+    width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+    color: #e6edf3;
+}
+.gt-settings-panel h2 {
+    margin: 0 0 16px 0;
+    font-size: 18px;
+}
+.gt-settings-panel label {
+    display: block;
+    font-size: 13px;
+    color: #8b949e;
+    margin-top: 12px;
+    margin-bottom: 4px;
+}
+.gt-settings-panel input, .gt-settings-panel textarea {
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #30363d;
+    background: #0d1117;
+    color: #e6edf3;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+.gt-settings-panel textarea {
+    min-height: 60px;
+    resize: vertical;
+}
+.gt-settings-close {
+    float: right;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: #8b949e;
+    font-size: 20px;
+}
+.gt-settings-close:hover {
+    color: #e6edf3;
+}
+.gt-settings-save {
+    margin-top: 16px;
+    padding: 6px 16px;
+    border-radius: 6px;
+    border: 1px solid #30363d;
+    background: #1f6feb;
+    color: #fff;
+    cursor: pointer;
+    font-size: 13px;
+}
+.gt-settings-save:hover {
+    background: #388bfd;
+}
+`;
+        document.head.appendChild(style);
+    }
+
+    let currentView = "trending";
+
+    function renderToolbar() {
+        if (document.getElementById("gt-toolbar")) return;
+
+        injectStyles();
+
+        const toolbar = document.createElement("div");
+        toolbar.id = "gt-toolbar";
+        toolbar.className = "gt-toolbar container-lg";
+
+        const sortLabel = document.createElement("span");
+        sortLabel.textContent = "Sort:";
+        sortLabel.style.color = "#8b949e";
+        sortLabel.style.fontSize = "13px";
+        toolbar.appendChild(sortLabel);
+
+        const sortSelect = document.createElement("select");
+        sortSelect.className = "gt-sort-select";
+        const sortOptions = [
+            { value: "default", label: "Default (GitHub)" },
+            { value: "stars-desc", label: "Stars (high to low)" },
+            { value: "stars-asc", label: "Stars (low to high)" },
+            { value: "stars-today", label: "Stars Today" },
+            { value: "name-az", label: "Name (A-Z)" },
+        ];
+        for (const opt of sortOptions) {
+            const option = document.createElement("option");
+            option.value = opt.value;
+            option.textContent = opt.label;
+            if (`${gtData.settings.sortBy}-${gtData.settings.sortOrder}` === opt.value ||
+                (opt.value === "default" && gtData.settings.sortBy === "default")) {
+                option.selected = true;
+            }
+            sortSelect.appendChild(option);
+        }
+        sortSelect.addEventListener("change", () => {
+            const val = sortSelect.value;
+            if (val === "default") {
+                gtData.settings.sortBy = "default";
+                gtData.settings.sortOrder = "desc";
+            } else if (val === "stars-desc") {
+                gtData.settings.sortBy = "stars";
+                gtData.settings.sortOrder = "desc";
+            } else if (val === "stars-asc") {
+                gtData.settings.sortBy = "stars";
+                gtData.settings.sortOrder = "asc";
+            } else if (val === "stars-today") {
+                gtData.settings.sortBy = "starsToday";
+                gtData.settings.sortOrder = "desc";
+            } else if (val === "name-az") {
+                gtData.settings.sortBy = "name";
+                gtData.settings.sortOrder = "asc";
+            }
+            saveData(gtData);
+            applySortAndFilter();
+        });
+        toolbar.appendChild(sortSelect);
+
+        const divider = document.createElement("span");
+        divider.textContent = "|";
+        divider.style.color = "#30363d";
+        toolbar.appendChild(divider);
+
+        const trendingBtn = document.createElement("button");
+        trendingBtn.className = "gt-view-btn" + (currentView === "trending" ? " gt-active" : "");
+        trendingBtn.textContent = "Trending";
+        trendingBtn.addEventListener("click", () => {
+            currentView = "trending";
+            switchView();
+        });
+        toolbar.appendChild(trendingBtn);
+
+        const savedBtn = document.createElement("button");
+        savedBtn.className = "gt-view-btn" + (currentView === "saved" ? " gt-active" : "");
+        savedBtn.textContent = "Saved";
+        savedBtn.addEventListener("click", () => {
+            currentView = "saved";
+            switchView();
+        });
+        toolbar.appendChild(savedBtn);
+
+        const settingsBtn = document.createElement("button");
+        settingsBtn.className = "gt-settings-btn";
+        settingsBtn.textContent = "\u2699";
+        settingsBtn.title = "Settings";
+        settingsBtn.addEventListener("click", openSettings);
+        toolbar.appendChild(settingsBtn);
+
+        const linkContainer = document.getElementById("custom-trending-links");
+        if (linkContainer) {
+            linkContainer.insertAdjacentElement("afterend", toolbar);
+        } else {
+            const header = document.querySelector(".color-bg-subtle");
+            if (header) header.insertAdjacentElement("afterend", toolbar);
+        }
+    }
+
+    function applySortAndFilter() {
+        if (currentView === "saved") return;
+        const repoList = document.querySelector("div.Box");
+        if (!repoList) return;
+        const rows = Array.from(repoList.querySelectorAll(".Box-row"));
+        const sorted = sortRows(rows);
+        for (const row of sorted) {
+            repoList.appendChild(row);
+        }
+    }
+
+    function sortRows(rows) {
+        if (gtData.settings.sortBy === "default") return rows;
+
+        return [...rows].sort((a, b) => {
+            const repoA = findRepoForRow(a);
+            const repoB = findRepoForRow(b);
+            if (!repoA || !repoB) return 0;
+
+            let valA, valB;
+            switch (gtData.settings.sortBy) {
+                case "stars":
+                    valA = repoA.stars;
+                    valB = repoB.stars;
+                    break;
+                case "starsToday":
+                    valA = repoA.starsToday;
+                    valB = repoB.starsToday;
+                    break;
+                case "name":
+                    valA = repoA.name.toLowerCase();
+                    valB = repoB.name.toLowerCase();
+                    break;
+                default:
+                    return 0;
+            }
+
+            if (typeof valA === "string") {
+                return gtData.settings.sortOrder === "asc"
+                    ? valA.localeCompare(valB)
+                    : valB.localeCompare(valA);
+            }
+            return gtData.settings.sortOrder === "asc"
+                ? valA - valB
+                : valB - valA;
+        });
+    }
+
+    function findRepoForRow(row) {
+        const nameLink = row.querySelector("h2 a");
+        if (!nameLink) return null;
+        const name = (nameLink.getAttribute("href") || "").replace(/^\//, "");
+        return gtData.repos[name] || null;
+    }
+
+    function switchView() {
+        if (currentView === "saved") {
+            renderSavedView();
+        } else {
+            removeSavedView();
+            applySortAndFilter();
+        }
+        updateViewButtons();
+    }
+
+    function updateViewButtons() {
+        const btns = document.querySelectorAll(".gt-view-btn");
+        btns.forEach(btn => {
+            btn.classList.remove("gt-active");
+            if (btn.textContent === "Trending" && currentView === "trending") btn.classList.add("gt-active");
+            if (btn.textContent === "Saved" && currentView === "saved") btn.classList.add("gt-active");
+        });
+    }
+
+    function renderSavedView() {}
+    function removeSavedView() {}
+    function openSettings() {}
+    function renderCategoryPills() {}
+    function enhanceRows() {}
+
     function getQueryParam(param, defaultVal) {
         const urlParams = new URLSearchParams(window.location.search);
         return urlParams.get(param) || defaultVal;
@@ -226,21 +630,24 @@
     }
 
     function addTrendingLinks() {
-        // Avoid duplicates
-        if (document.querySelector("#custom-trending-links")) return;
+        if (document.querySelector("#custom-trending-links")) {
+            const extracted = extractAllRepos();
+            mergeReposWithCache(extracted);
+            renderToolbar();
+            renderCategoryPills();
+            applySortAndFilter();
+            enhanceRows();
+            return;
+        }
 
         const linkContainer = document.createElement("div");
         const fragment = document.createDocumentFragment();
 
-        // Get the "since" query parameter from the current URL
-        // Default to "daily" if the param is missing
         const sinceParam = getQueryParam("since", "daily");
 
-        // Styling for container
-        linkContainer.id = "custom-trending-links"; // Unique ID to prevent duplication
+        linkContainer.id = "custom-trending-links";
         linkContainer.style.display = "flex";
         linkContainer.classList.add('container-lg', 'flex-justify-around', 'pt-6');
-
 
         fragment.appendChild(
             createLink(
@@ -268,6 +675,13 @@
         } else {
             console.error("Trending header not found! Script might need updating.");
         }
+
+        const extracted = extractAllRepos();
+        mergeReposWithCache(extracted);
+        renderToolbar();
+        renderCategoryPills();
+        applySortAndFilter();
+        enhanceRows();
     }
 
     // Run once on initial load
